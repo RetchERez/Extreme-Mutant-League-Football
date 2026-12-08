@@ -1,0 +1,23 @@
+EXTREME MUTANT LEAGUE FOOTBALL CHANGELOG
+By RetchERezzed
+
+v1.1 (2026-12-07)
+Gore
+- Includes the v1.1-dev2 gore pass: hit blood on brutes and trolls, explosion gibs that land and stay, fire-pit char and embers, robot fluid
+- Up to 7 added pieces per frame; measured at most 41 sprites and 16 on one line (limits 80 and 20)
+Death replays
+- The game's own instant replay starts by itself after a play in which a player or the ref died
+- Slowed to 1/6 speed, starting just before the death, about 5 to 6 seconds; any button skips it
+- Never runs in the attract demo
+Title screen
+- EXTREME title logo
+Coaches and refs
+- 89 new lines across all six coaches and the ref, written to match each coach's original voice
+- Halftime: every coach has new lines for way ahead, ahead, tied, behind and way behind
+- Pre-game, win, loss, kill-the-ref, bribe and new-ref screens all get new lines
+- The speech text is rebuilt as one compressed stream in the expanded ROM area; the original text is kept unchanged
+Bug fix
+- Original game bug: the halftime "losing by more than 10" test subtracted 10 from the wrong side, so the "way behind" speeches (situation 8) never showed; now they do
+
+v1.0
+- Core gore: added debris pieces on death frames (frozen rollback build, CRC32 AAB8EF13)
