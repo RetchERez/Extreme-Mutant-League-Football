@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""XMLF: more blood, in more situations, for FLESH graphics groups only.
+"""XMLF v1.1-dev: more blood, in more situations, for FLESH graphics groups only.
 
 Group identity from a live crop audit of all 19 teams (QA doc): group 0 =
 super-human brutes, group 2 = trolls (flesh); group 1 = skeleton/robot body
@@ -16,7 +16,7 @@ pointer is repointed.
 Where blood is added:
   * knock-down frames (actor states 2,3,4,18,24: tackled to the ground /
     lying), only frames no other non-down state can draw, every facing;
-  * death (state 17, $C958C path): a pool that grows in the later frames the core gore
+  * death (state 17, $C958C path): a pool that grows in the later frames v1.0
     left untouched.
 Blood pieces are appended after the original pieces in each frame, so the
 game drops them first if it runs out of sprite or tile-cache room.
@@ -36,7 +36,7 @@ SRC = {
     'splat': (11, 1, 0), 'spray': (11, 0, 0),
 }
 DEATH = {  # group -> (variant from $C9584, death frame routes per $C9574/$C957C, first step that gets a pool)
-    0: (1, [(48, 79), (80, 110)], 12),   # core gore debris covers the first 12 steps
+    0: (1, [(48, 79), (80, 110)], 12),   # v1.0 debris covers the first 12 steps
     2: (2, [(40, 62)], 12),
     3: (2, [(32, 43)], 4),               # short death; frame 44 (route end) is a whole-body pose, left untouched
 }
@@ -52,7 +52,7 @@ GIB_ART = ['eye', 'flesh', 'bone', 'rib', 'chip', 'char', 'ember']
 # Species-neutral extras only: charred lumps resting around the ash, embers rising.
 BURN = {'variant': 1, 'frames': {42: ['gib_ember@2,4', 'gib_ember@3,5', 'gib_char@20,0', 'gib_char@20,1', 'gib_char@20,2'],
                                  43: ['gib_ember@5,6', 'gib_char@20,0', 'gib_char@20,1', 'gib_char@20,2', 'gib_char@20,3']}}
-GIB_SET = ['eye', 'flesh', 'bone', 'flesh']      # four pieces per death, one per arc slot
+GIB_SET = ['flesh', 'flesh', 'bone', 'flesh']    # four pieces per death, one per arc slot; no loose eye: the head is still drawn (qa/limbs/REPORT.md)
 GIB_STEP = 1                                      # physics steps per death frame
 
 

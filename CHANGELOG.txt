@@ -3,7 +3,9 @@ By RetchERezzed
 
 v1.0 (2026-12-07)
 Gore
-- Added debris on death frames: explosion gibs (eyeballs, flesh, bones) that land and stay beside the body
+- Added debris on death frames: explosion gibs (flesh chunks, bones) that land and stay beside the body
+- Debris drawn at the game's own sprite scale
+- Body-part counts checked frame by frame: no second head, extra limbs or loose eyes next to an intact head
 - Hit blood on brutes and trolls; pools that grow under the dead; fire-pit char and embers; dark fluid for robots
 - Up to 7 added pieces per frame; measured at most 41 sprites and 16 on one line (limits 80 and 20)
 Death replays

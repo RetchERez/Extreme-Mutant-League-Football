@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""XMLF/XMLH: new gore debris art, drawn for these games.
+"""XMLF/XMLH v1.1-dev: new gore debris art, drawn for these games.
 
 Eight 8x8 sprite tiles in the games' own style (1-pixel black outline,
-3-step grey shading, flat reds), drawn only with palette indices that are
+3-step grey shading lit from the upper left, red/dark-red flesh), each
+sized to the 1x player sprites (art pass 2026-12-07, qa/limbs/art_*.png), drawn only with palette indices that are
 identical for every team on the player palette line (verified from in-game
 CRAM dumps of all teams, re/palettes/ml?_teams/):
 
@@ -19,78 +20,91 @@ ice/turf beside the body, where it stays for the rest of the death animation.
 """
 
 ART = {
-    'eye': [
-        '..KKKK..',
-        '.KWWWWK.',
-        'KWWKKWWK',
-        'KWWKKWGK',
-        'KWWWWWGK',
-        '.KWWGGKR',
-        '..KKKKrR',
-        '.....rR.'],
-    'flesh': [
-        '...KK...',
-        '.KKRRK..',
-        'KRRRRrK.',
-        'KRWRRrrK',
-        '.KRRrrRK',
-        '.KrRRrK.',
-        '..KKrK..',
-        '....K...'],
-    'bone': [
-        '.KK.....',
-        'KWWK....',
-        'KWGWK...',
-        '.KWWWK..',
-        '..KWGWK.',
-        '...KWWWK',
-        '....KWGK',
-        '.....KK.'],
-    'rib': [
+    # 2026-12-07 art pass: every gib drawn at the scale of the games' 1x
+    # sprites (a Hockey troll's eyes are 2 px, the severed head's eye ring is
+    # 4 px, the goalie's skull 7x8 px), black outline with rounded corners,
+    # 2-3 step ramps lit from the upper left, no stray single pixels.
+    'eye': [            # 4x4 ball (6x6 with outline), red iris, black pupil, short optic nerve
         '........',
         '.KKKK...',
-        'KWWWWKK.',
-        'KGKKWWWK',
-        '.K..KKGK',
-        '......KK',
-        '........',
-        '........'],
-    'chip': [
-        '........',
-        '..KKKK..',
-        '.KWWWWK.',
-        'KWWGWWGK',
-        'KWKKWGK.',
-        '.KK.KK..',
-        '........',
-        '........'],
-    'bolt': [
-        '..KKKK..',
-        '.KGWWGK.',
-        'KGWDDWGK',
-        'KWDKKDWK',
-        'KWDKKDGK',
-        'KGWDDGDK',
-        '.KGGGDK.',
-        '..KKKK..'],
-    'plate': [
-        '.K.KK.K.',
-        'KGKGGKGK',
-        '.KGWWGK.',
-        'KGWDDGGK',
-        'KGWDDGDK',
-        '.KGGGDK.',
-        'KDKDDKDK',
-        '.K.KK.K.'],
-    'spring': [
+        'KWWWGK..',
+        'KWKRGK..',
+        'KWRrDK..',
+        '.KDDDKR.',
+        '..KKKRr.',
+        '......r.'],
+    'flesh': [          # torn meat chunk, dark-red underside, white bone end
         '....KK..',
-        '...KGGK.',
-        '..KDKKGK',
-        '...KGGK.',
-        '..KDKKGK',
-        '...KGGK.',
-        '..KDKK..',
-        '...KK...'],
+        '..KKWGK.',
+        '.KRKGK..',
+        'KRWRRKK.',
+        'KRRRRrrK',
+        'KRRrrrrK',
+        '.KrrKKK.',
+        '..KK....'],
+    'bone': [           # 8x5 long bone, knobbed ends, 1 px shaft
+        '........',
+        '........',
+        '.KK..KK.',
+        'KWWKKWGK',
+        '.KWWWGK.',
+        'KGDKKDDK',
+        '.KK..KK.',
+        '........'],
+    'rib': [            # curved rib, 1 px core
+        '........',
+        '..KKKK..',
+        '.KWWWGK.',
+        'KWKKKKDK',
+        'KGK...KK',
+        'KGK.....',
+        '.K......',
+        '........'],
+    'chip': [           # skull shard with a dark crack, 7x5
+        '........',
+        '..KKK...',
+        '.KWWWK..',
+        'KWGWGDK.',
+        'KGDKKDK.',
+        '.KK..K..',
+        '........',
+        '........'],
+    'bolt': [           # screw: domed head, threaded shank
+        '........',
+        '..KKK...',
+        '.KWWGK..',
+        'KWGGDDK.',
+        '.KKKKK..',
+        '..KGK...',
+        '..KDK...',
+        '...K....'],
+    'plate': [          # torn armour plate with a rivet
+        '........',
+        '.KKKKK..',
+        'KWWWGGK.',
+        'KWKGGDK.',
+        'KGGGDK..',
+        '.KDDK...',
+        '..KK....',
+        '........'],
+    'spring': [         # 3-turn coil, 5x7
+        '..KK....',
+        '.KWGK...',
+        '..KKGK..',
+        '.KWGDK..',
+        '..KKGK..',
+        '.KWGDK..',
+        '..KKK...',
+        '........'],
+    'tooth': [          # fang, 5x6 (cluster only, not in ORDER)
+        '........',
+        '.KKKK...',
+        'KWWWGK..',
+        'KWWGDK..',
+        '.KWGK...',
+        '.KGK....',
+        '..K.....',
+        '........'],
     # fire-pit death (Football $D4698, any body type): charred lumps and embers only
     'char': [
         '........',
@@ -167,7 +181,7 @@ def debris_pos(slot, t, box):
 # 16x16 debris clusters (one sprite = several gibs), for frames with little
 # sprite room (Hockey's per-frame cap). Items are placed at 8x8 offsets.
 CLUSTERS = {
-    'flesh':    [('eye', 0, 0), ('flesh', 8, 6), ('bone', 1, 8)],
+    'flesh':    [('flesh', 1, 1), ('bone', 6, 8), ('tooth', 9, 1)],   # no eye: Hockey trolls/goalies keep theirs on the head
     'skeleton': [('bone', 0, 0), ('rib', 7, 5), ('chip', 1, 9)],
     'robot':    [('bolt', 0, 1), ('plate', 8, 6), ('spring', 2, 8)],
 }

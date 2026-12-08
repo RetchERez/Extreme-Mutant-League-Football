@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""XMLH: more blood, in more situations, for FLESH species only.
+"""XMLH v1.1-dev: more blood, in more situations, for FLESH species only.
 
 Uses only ORIGINAL game blood sprite pieces (from the stock troll and goalie
 death animations) whose pixels are limited to palette indices that are
@@ -42,10 +42,10 @@ SAFE_INDICES = {1, 4, 10, 12, 13, 14, 15}
 # dark neutrals (10 red -> 14 dark grey, 1 dark red and 4 brown -> 15 black).
 OIL_REMAP = {10: 14, 1: 15, 4: 15}
 OIL_ROLES = ('spray', 'drop', 'puddle')
-OIL_AREA = (0x1BFC40, 0x1C0000)  # zero gap left inside the core gore's own data reserve; tiles must stay < 2 MiB
+OIL_AREA = (0x1BFC40, 0x1C0000)  # zero gap left inside v1.0's own data reserve; tiles must stay < 2 MiB
 # New debris art (src/gore_art.py): 8 single 8x8 gibs right after the oil
 # tiles (the last 256 bytes of OIL_AREA), and three 16x16 clusters in the
-# unused tail of the clean ROM's zero gap at $1CF640 (core gore ends at $1CFDBF).
+# unused tail of the clean ROM's zero gap at $1CF640 (v1.0 ends at $1CFDBF).
 CLUSTER_AREA = (0x1CFE00, 0x1D0000)
 
 # Per-animation schedule: frame index -> list of roles (same for every facing).
@@ -53,16 +53,22 @@ SCHEDULES = {
     (3, 12): {1: ['spray'], 2: ['spray'], 3: ['drop'], 4: ['puddle'], 5: ['puddle']},
     (3, 19): {**{0: ['spray'], 1: ['spray'], 2: ['drop']}, **{i: ['puddle'] for i in range(4, 18)}},
     # deaths: debris first; '@t,slot' = physics steps into the arc (2 per
-    # animation frame here; 20 = at rest on the ice). Cap 3 leaves 1-2 pieces next to the core gore's own debris; blood follows
-    (3, 33): {2: ['gibc_flesh@0,0', 'gib_eye@2,1', 'spray'], 3: ['gibc_flesh@2,0', 'spray'], 4: ['column'], 5: ['spray'],
-              7: ['gibc_flesh@20,0', 'puddle'], 8: ['gibc_flesh@20,0', 'puddle'], 9: ['gibc_flesh@20,0', 'puddle']},
+    # animation frame here; 20 = at rest on the ice). Cap 3 leaves 1-2 pieces next to v1.0's own debris; blood follows
+    # Body parts persist (qa/limbs/REPORT.md): once a gib shows it is listed in every later frame
+    # (2 steps per frame, then at rest), and gibs outrank blood under the cap (see apply).
+    # No loose eyes on trolls: the severed head keeps its own eyes.
+    (3, 33): {2: ['gibc_flesh@0,0', 'spray'], 3: ['gibc_flesh@2,0', 'spray'], 4: ['gibc_flesh@4,0', 'column'],
+              5: ['gibc_flesh@6,0', 'spray'], 6: ['gibc_flesh@8,0'], 7: ['gibc_flesh@10,0', 'puddle'],
+              8: ['gibc_flesh@20,0', 'puddle'], 9: ['gibc_flesh@20,0', 'puddle']},
     # goalie #1 (splits) removed after natural-play review: it is a save-like
     # drop, not an injury, and the blood read as a groin wound (QA section 10)
     (4, 10): {0: ['spray', 'puddle'], 1: ['puddle'], 2: ['puddle'], 3: ['puddle']},
     (4, 3):  {3: ['gibc_flesh@0,1', 'spray'], 4: ['gibc_flesh@2,1', 'spray'], 5: ['gibc_flesh@4,1', 'spray'],
+              6: ['gibc_flesh@6,1'], 7: ['gibc_flesh@8,1'], 8: ['gibc_flesh@10,1'], 9: ['gibc_flesh@12,1'],
               10: ['gibc_flesh@20,1']},
-    # skeletons: never blood, never eyes; more bones (core gore debris fills frames 2-8)
-    (1, 33): {0: ['gib_bone@1,2', 'gib_rib@1,3'], 1: ['gibc_skeleton@2,0']},
+    # skeletons: never blood, never eyes. No added gibs: v1.0's long bone, ribcage and jaw
+    # (src/fixes/hk_parts.py) fill the cap from frame 3 on, so a gib added earlier could not
+    # stay on screen (the frame-0 bone/rib were hidden behind the body, the frame-1 cluster vanished).
     # robots: oil instead of blood
     (2, 12): {1: ['oil_spray'], 2: ['oil_spray'], 3: ['oil_drop'], 4: ['oil_puddle'], 5: ['oil_puddle']},
     (2, 19): {**{0: ['oil_spray'], 1: ['oil_spray'], 2: ['oil_drop']}, **{i: ['oil_puddle'] for i in range(4, 15)}},
@@ -75,8 +81,8 @@ SCHEDULES = {
     (3, 21): {i: ['puddle'] for i in range(4)},   # troll 21 sits up dazed: keep the #19 pool
     (3, 27): 'LIE', (2, 21): 'LIE_OIL', (2, 27): 'LIE_OIL',
     (2, 33): {3: ['oil_spray'], 4: ['oil_spray'], 5: ['oil_spray'], **{i: ['oil_puddle'] for i in range(6, 10)},
-              10: ['gibc_robot@0,3', 'gib_bolt@2,4'], 11: ['gibc_robot@2,3', 'oil_puddle'], 12: ['oil_puddle'],
-              13: ['oil_puddle'], 14: ['gibc_robot@20,3', 'oil_puddle']},
+              10: ['gibc_robot@0,3'], 11: ['gibc_robot@3,3'], 12: ['gibc_robot@6,3'],
+              13: ['gibc_robot@9,3'], 14: ['gibc_robot@20,3']},
 }
 LIST_LEN = {2: 35, 3: 35, 4: 11}
 
@@ -185,7 +191,7 @@ def apply(orig, b, at, cap):
     report.append({'cluster_tiles': hex(clo), 'cluster_bytes': cc - clo})
     for (sp, idx), sched in SCHEDULES.items():
         lst = U32(b, 0x1C48C + 4 * sp)
-        assert lst != U32(orig, 0x1C48C + 4 * sp), 'species list must already be private (core gore relocation)'
+        assert lst != U32(orig, 0x1C48C + 4 * sp), 'species list must already be private (v1.0 relocation)'
         old = U32(b, lst + 4 * idx)
         n, base, tables = anim_frames_ptrs(b, old)
         hdr_len = max(tables) // 4 + 2 * n
@@ -193,7 +199,7 @@ def apply(orig, b, at, cap):
         b[new:new + hdr_len] = b[old:old + hdr_len]
         fbase = (new + hdr_len + 1) & ~1
         w32(b, new + 4, fbase)
-        cur = fbase; written = {}; added_total = 0
+        cur = fbase; written = {}; added_total = 0; dropped_gibs = []
         box0 = {}   # intact body (frame 0) per facing: debris flies from where the body was
         for t in tables:
             fp0 = base + struct.unpack_from('>h', b, old + t // 4)[0]
@@ -219,13 +225,17 @@ def apply(orig, b, at, cap):
                     else:
                         roles = sched.get(i, [])
                     if cap is not None:
-                        # pieces already added by the core gore in this frame count against the cap
+                        # pieces already added by v1.0 in this frame count against the cap
                         oanim = U32(orig, U32(orig, 0x1C48C + 4 * sp) + 4 * idx)
                         on, obase, otabs = anim_frames_ptrs(orig, oanim)
                         ot = t if t in otabs else otabs[0]
                         ofp = obase + struct.unpack_from('>h', orig, oanim + ot // 4 + 2 * i)[0]
                         already = max(0, cnt - U16(orig, ofp))
-                        roles = roles[:max(0, cap - already)]
+                        # persistent gibs first, short-lived blood dropped first
+                        roles = sorted(roles, key=lambda r: not r.startswith('gib'))
+                        room = max(0, cap - already)
+                        dropped_gibs += [(i, r) for r in roles[room:] if r.startswith('gib')]
+                        roles = roles[:room]
                     box = bbox(pcs) if pcs else (-8, -32, 8, 0)
                     extra = [place_gib(r, srcs, box0[t]) if r.startswith('gib') else place(r, *srcs[r], box, k)
                              for k, r in enumerate(roles)]
@@ -241,6 +251,7 @@ def apply(orig, b, at, cap):
                 struct.pack_into('>h', b, new + t // 4 + 2 * i, off)
         w32(b, lst + 4 * idx, new)
         report.append({'species': sp, 'anim': idx, 'old': hex(old), 'new': hex(new), 'frames': n,
-                       'directions': len(tables), 'blood_pieces_added': added_total})
+                       'directions': len(tables), 'blood_pieces_added': added_total,
+                       'gibs_dropped_by_cap': sorted(set(dropped_gibs))})
         at = cur
     return at, report

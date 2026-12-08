@@ -7,10 +7,12 @@ A gore and personality update for Mutant League Football (Sega Genesis / Mega Dr
 ## What's in it
 
 **Gore**
-- Explosion deaths throw gibs (eyeballs, flesh, bones) that land beside the body and stay with the blood pool
+- Explosion deaths throw flesh chunks and bones that land beside the body and stay with the blood pool
 - Brutes and trolls bleed when tackled, knocked down and killed; pools grow under the dead
 - Fire-pit deaths leave charred lumps and rising embers
 - Robots leak dark fluid instead of blood; skeletons never bleed
+- New debris art drawn at the game's own sprite scale, in its outlined pixel style and in colors that match every team
+- Body parts add up: no death shows a second head, extra limbs or extra eyes
 
 **Death replays**
 - When a player or the ref dies, the instant replay runs by itself after the whistle
@@ -27,15 +29,17 @@ Sports rules, teams, fields, hazards, AI and controls are unchanged.
 
 | | | |
 |---|---|---|
-| ![](SCREENSHOTS/01_title.png) | ![](SCREENSHOTS/02_explosion_gibs.png) | ![](SCREENSHOTS/03_blood_pool.png) |
-| ![](SCREENSHOTS/04_open_field.png) | ![](SCREENSHOTS/05_auto_replay.png) | ![](SCREENSHOTS/06_coach_halftime.png) |
+| ![](SCREENSHOTS/01_title.png) | ![](SCREENSHOTS/02_team_select.png) | ![](SCREENSHOTS/03_options_death_index.png) |
+| ![](SCREENSHOTS/04_battle_field_intro.png) | ![](SCREENSHOTS/05_ice_explosion_gibs.png) | ![](SCREENSHOTS/06_ice_blood_pool.png) |
+| ![](SCREENSHOTS/07_green_gibs_pool.png) | ![](SCREENSHOTS/08_green_auto_replay.png) | ![](SCREENSHOTS/09_moon_fire_pit_replay.png) |
+| ![](SCREENSHOTS/10_halftime_tie_line.png) | ![](SCREENSHOTS/11_halftime_far_behind_line.png) |  |
 
 ## How to apply
 
 Download `XMLF_v1.0.bps` from the release and apply it to a clean ROM with any BPS patcher (Floating IPS, beat or Rom Patcher JS).
 
 - Clean ROM: Mutant League Football (USA, Europe), 1,048,576 bytes, CRC32 `DCE29C9D`
-- Result: 4,194,304 bytes, CRC32 `1236142A`
+- Result: 4,194,304 bytes, CRC32 `AC9F07B1`
 
 Raise the Death Index in the options menu to see the gore more often.
 

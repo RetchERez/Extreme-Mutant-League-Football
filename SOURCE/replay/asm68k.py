@@ -28,6 +28,11 @@ def ea(op, size='w'):
     if re.fullmatch(r'\(a[0-7]\)', op): return 2, int(op[2]), b''
     if re.fullmatch(r'\(a[0-7]\)\+', op): return 3, int(op[2]), b''
     if re.fullmatch(r'-\(a[0-7]\)', op): return 4, int(op[3]), b''
+    m = re.fullmatch(r'(-?\$?[0-9a-fA-F]*)\(a([0-7]),([da])([0-7])\.([wl])\)', op)
+    if m:   # (d8,An,Xn.size) written as d8(aN,dM.w)
+        d8 = num(m.group(1)) if m.group(1) else 0
+        ext = ((m.group(3) == 'a') << 15) | (int(m.group(4)) << 12) | ((m.group(5) == 'l') << 11) | (d8 & 0xFF)
+        return 6, int(m.group(2)), W(ext)
     m = re.fullmatch(r'(-?\$?[0-9a-fA-F]+)\(a([0-7])\)', op)
     if m:
         return 5, int(m.group(2)), W(num(m.group(1)))
@@ -125,6 +130,60 @@ class Asm:
 
     def dbra(self, d, target):
         self.items.append(('db', int(d[1]), target, self.here()))
+
+    # ---- more instructions (fight gore)
+    def adda(self, sz, src, a):
+        m, r, x = ea(src, sz); self.raw(W((0xD0C0 if sz == 'w' else 0xD1C0) | (int(a[1]) << 9) | (m << 3) | r) + x)
+
+    def suba(self, sz, src, a):
+        m, r, x = ea(src, sz); self.raw(W((0x90C0 if sz == 'w' else 0x91C0) | (int(a[1]) << 9) | (m << 3) | r) + x)
+
+    def cmpa(self, sz, src, a):
+        m, r, x = ea(src, sz); self.raw(W((0xB0C0 if sz == 'w' else 0xB1C0) | (int(a[1]) << 9) | (m << 3) | r) + x)
+
+    def shift(self, kind, sz, n, d):
+        """kind: asl asr lsl lsr rol ror; immediate count 1-8 on a data register"""
+        t = {'as': 0, 'ls': 1, 'ro': 3}[kind[:2]]; left = kind[-1] == 'l'
+        self.raw(W(0xE000 | ((n & 7) << 9) | (left << 8) | (SIZE[sz] << 6) | (t << 3) | int(d[1])))
+
+    def ext(self, sz, d):
+        self.raw(W((0x4880 if sz == 'w' else 0x48C0) | int(d[1])))
+
+    def swap(self, d):
+        self.raw(W(0x4840 | int(d[1])))
+
+    def neg(self, sz, dst):
+        m, r, x = ea(dst, sz); self.raw(W(0x4400 | (SIZE[sz] << 6) | (m << 3) | r) + x)
+
+    def mulu(self, src, d):
+        m, r, x = ea(src, 'w'); self.raw(W(0xC0C0 | (int(d[1]) << 9) | (m << 3) | r) + x)
+
+    def muls(self, src, d):
+        m, r, x = ea(src, 'w'); self.raw(W(0xC1C0 | (int(d[1]) << 9) | (m << 3) | r) + x)
+
+    def addi(self, sz, v, dst):
+        m, r, x = ea(dst, sz); self.raw(W(0x0600 | (SIZE[sz] << 6) | (m << 3) | r) + ea('#%d' % v, sz)[2] + x)
+
+    def subi(self, sz, v, dst):
+        m, r, x = ea(dst, sz); self.raw(W(0x0400 | (SIZE[sz] << 6) | (m << 3) | r) + ea('#%d' % v, sz)[2] + x)
+
+    def and_(self, sz, src, d):
+        m, r, x = ea(src, sz); self.raw(W(0xC000 | (int(d[1]) << 9) | (SIZE[sz] << 6) | (m << 3) | r) + x)
+
+    def eor(self, sz, d, dst):
+        m, r, x = ea(dst, sz); self.raw(W(0xB100 | (int(d[1]) << 9) | (SIZE[sz] << 6) | (m << 3) | r) + x)
+
+    def bset(self, bit, dst):
+        m, r, x = ea(dst, 'b'); self.raw(W(0x08C0 | (m << 3) | r) + W(bit) + x)
+
+    def bclr(self, bit, dst):
+        m, r, x = ea(dst, 'b'); self.raw(W(0x0880 | (m << 3) | r) + W(bit) + x)
+
+    def btst(self, bit, dst):
+        m, r, x = ea(dst, 'b'); self.raw(W(0x0800 | (m << 3) | r) + W(bit) + x)
+
+    def jsr_a(self, a):
+        self.raw(W(0x4E90 | int(a[1])))
 
     # ---- output
     def bytes(self):
