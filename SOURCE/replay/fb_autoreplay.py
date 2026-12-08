@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Football automatic death replay (opt-in, build_v11.py --replay).
+"""Football automatic death replay (opt-in, build.py --replay).
 
 When a player or the ref dies during a recorded play, the game's own instant
 replay ($16D8) runs by itself once recording stops after the whistle:

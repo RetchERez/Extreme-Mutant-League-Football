@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hockey automatic death replay (opt-in, build_v11.py --replay).
+"""Hockey automatic death replay (opt-in, build.py --replay).
 
 Hockey records live play continuously into a 32 KiB stream at $FF0000
 (struct $C2BE; $C2CE = frames held; each frame header carries its own

@@ -1,9 +1,10 @@
 EXTREME MUTANT LEAGUE FOOTBALL CHANGELOG
 By RetchERezzed
 
-v1.1 (2026-12-07)
+v1.0 (2026-12-07)
 Gore
-- Includes the v1.1-dev2 gore pass: hit blood on brutes and trolls, explosion gibs that land and stay, fire-pit char and embers, robot fluid
+- Added debris on death frames: explosion gibs (eyeballs, flesh, bones) that land and stay beside the body
+- Hit blood on brutes and trolls; pools that grow under the dead; fire-pit char and embers; dark fluid for robots
 - Up to 7 added pieces per frame; measured at most 41 sprites and 16 on one line (limits 80 and 20)
 Death replays
 - The game's own instant replay starts by itself after a play in which a player or the ref died
@@ -18,6 +19,3 @@ Coaches and refs
 - The speech text is rebuilt as one compressed stream in the expanded ROM area; the original text is kept unchanged
 Bug fix
 - Original game bug: the halftime "losing by more than 10" test subtracted 10 from the wrong side, so the "way behind" speeches (situation 8) never showed; now they do
-
-v1.0
-- Core gore: added debris pieces on death frames (frozen rollback build, CRC32 AAB8EF13)

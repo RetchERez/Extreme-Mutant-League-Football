@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""More coach and ref lines (opt-in, build_v11.py --lines). Text in new_lines.py.
+"""More coach and ref lines (opt-in, build.py --lines). Text in new_lines.py.
 
 HOCKEY: message lists are (attr word, count word, count x string pointer); the
 picker $F420 draws a random index below the count at run time. Each list that

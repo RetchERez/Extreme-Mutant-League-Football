@@ -2,7 +2,7 @@
 
 A gore and personality update for Mutant League Football (Sega Genesis / Mega Drive) by RetchERezzed.
 
-![Montage](SCREENSHOTS/XMLF_v1.1_montage.gif)
+![Montage](SCREENSHOTS/XMLF_v1.0_montage.gif)
 
 ## What's in it
 
@@ -32,7 +32,7 @@ Sports rules, teams, fields, hazards, AI and controls are unchanged.
 
 ## How to apply
 
-Download `XMLF_v1.1.bps` from the release and apply it to a clean ROM with any BPS patcher (Floating IPS, beat or Rom Patcher JS).
+Download `XMLF_v1.0.bps` from the release and apply it to a clean ROM with any BPS patcher (Floating IPS, beat or Rom Patcher JS).
 
 - Clean ROM: Mutant League Football (USA, Europe), 1,048,576 bytes, CRC32 `DCE29C9D`
 - Result: 4,194,304 bytes, CRC32 `1236142A`
@@ -51,4 +51,4 @@ Raise the Death Index in the options menu to see the gore more often.
 - Fire-pit and super-human deaths were checked from the animation data; natural examples happened off screen in testing
 - Full seasons, playoffs, passwords and 2-player matches have not been played through
 
-No ROMs are included. `SOURCE/build_v11.py` rebuilds the result byte for byte from the clean ROM.
+No ROMs are included. `SOURCE/build.py` rebuilds the result byte for byte from the clean ROM.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""XMLH v1.1-dev: more blood, in more situations, for FLESH species only.
+"""XMLH: more blood, in more situations, for FLESH species only.
 
 Uses only ORIGINAL game blood sprite pieces (from the stock troll and goalie
 death animations) whose pixels are limited to palette indices that are
@@ -42,10 +42,10 @@ SAFE_INDICES = {1, 4, 10, 12, 13, 14, 15}
 # dark neutrals (10 red -> 14 dark grey, 1 dark red and 4 brown -> 15 black).
 OIL_REMAP = {10: 14, 1: 15, 4: 15}
 OIL_ROLES = ('spray', 'drop', 'puddle')
-OIL_AREA = (0x1BFC40, 0x1C0000)  # zero gap left inside v1.0's own data reserve; tiles must stay < 2 MiB
+OIL_AREA = (0x1BFC40, 0x1C0000)  # zero gap left inside the core gore's own data reserve; tiles must stay < 2 MiB
 # New debris art (src/gore_art.py): 8 single 8x8 gibs right after the oil
 # tiles (the last 256 bytes of OIL_AREA), and three 16x16 clusters in the
-# unused tail of the clean ROM's zero gap at $1CF640 (v1.0 ends at $1CFDBF).
+# unused tail of the clean ROM's zero gap at $1CF640 (core gore ends at $1CFDBF).
 CLUSTER_AREA = (0x1CFE00, 0x1D0000)
 
 # Per-animation schedule: frame index -> list of roles (same for every facing).
@@ -53,7 +53,7 @@ SCHEDULES = {
     (3, 12): {1: ['spray'], 2: ['spray'], 3: ['drop'], 4: ['puddle'], 5: ['puddle']},
     (3, 19): {**{0: ['spray'], 1: ['spray'], 2: ['drop']}, **{i: ['puddle'] for i in range(4, 18)}},
     # deaths: debris first; '@t,slot' = physics steps into the arc (2 per
-    # animation frame here; 20 = at rest on the ice). Cap 3 leaves 1-2 pieces next to v1.0's own debris; blood follows
+    # animation frame here; 20 = at rest on the ice). Cap 3 leaves 1-2 pieces next to the core gore's own debris; blood follows
     (3, 33): {2: ['gibc_flesh@0,0', 'gib_eye@2,1', 'spray'], 3: ['gibc_flesh@2,0', 'spray'], 4: ['column'], 5: ['spray'],
               7: ['gibc_flesh@20,0', 'puddle'], 8: ['gibc_flesh@20,0', 'puddle'], 9: ['gibc_flesh@20,0', 'puddle']},
     # goalie #1 (splits) removed after natural-play review: it is a save-like
@@ -61,7 +61,7 @@ SCHEDULES = {
     (4, 10): {0: ['spray', 'puddle'], 1: ['puddle'], 2: ['puddle'], 3: ['puddle']},
     (4, 3):  {3: ['gibc_flesh@0,1', 'spray'], 4: ['gibc_flesh@2,1', 'spray'], 5: ['gibc_flesh@4,1', 'spray'],
               10: ['gibc_flesh@20,1']},
-    # skeletons: never blood, never eyes; more bones (v1.0 debris fills frames 2-8)
+    # skeletons: never blood, never eyes; more bones (core gore debris fills frames 2-8)
     (1, 33): {0: ['gib_bone@1,2', 'gib_rib@1,3'], 1: ['gibc_skeleton@2,0']},
     # robots: oil instead of blood
     (2, 12): {1: ['oil_spray'], 2: ['oil_spray'], 3: ['oil_drop'], 4: ['oil_puddle'], 5: ['oil_puddle']},
@@ -185,7 +185,7 @@ def apply(orig, b, at, cap):
     report.append({'cluster_tiles': hex(clo), 'cluster_bytes': cc - clo})
     for (sp, idx), sched in SCHEDULES.items():
         lst = U32(b, 0x1C48C + 4 * sp)
-        assert lst != U32(orig, 0x1C48C + 4 * sp), 'species list must already be private (v1.0 relocation)'
+        assert lst != U32(orig, 0x1C48C + 4 * sp), 'species list must already be private (core gore relocation)'
         old = U32(b, lst + 4 * idx)
         n, base, tables = anim_frames_ptrs(b, old)
         hdr_len = max(tables) // 4 + 2 * n
@@ -219,7 +219,7 @@ def apply(orig, b, at, cap):
                     else:
                         roles = sched.get(i, [])
                     if cap is not None:
-                        # pieces already added by v1.0 in this frame count against the cap
+                        # pieces already added by the core gore in this frame count against the cap
                         oanim = U32(orig, U32(orig, 0x1C48C + 4 * sp) + 4 * idx)
                         on, obase, otabs = anim_frames_ptrs(orig, oanim)
                         ot = t if t in otabs else otabs[0]

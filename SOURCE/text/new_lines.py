@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""New coach and ref lines (opt-in, build_v11.py --lines).
+"""New coach and ref lines (opt-in, build.py --lines).
 
 Written to match each speaker's existing lines in the original ROMs.
 

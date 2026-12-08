@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""XMLF/XMLH v1.1-dev builder: v1.0 core gore with a per-frame cap on ADDED pieces.
+"""XMLF/XMLH builder: the core gore base with a per-frame cap on ADDED pieces.
 
-Runs the unchanged v1.0 builders (src/v1_0) from the clean ROM, then for every
+Runs the unchanged core gore builders (src/v1_0) from the clean ROM, then for every
 modified death frame sets the piece count to original_count + min(added, cap).
-v1.0 builders always append added pieces after the original pieces, so a cap
+Core gore builders always append added pieces after the original pieces, so a cap
 only removes the LAST-listed debris; original body pieces are never touched.
-Caps exist because QA (qa/QA_v1.1-dev_VALIDATION.md, section 5) showed added
+Caps exist because QA (the project QA notes, section 5) showed added
 pieces can push a busy frame past its budget and shift game timing.
 
 usage:
-  python src/build_v11.py football CLEAN_MLF OUT.md MANIFEST.json --cap N
-  python src/build_v11.py hockey   CLEAN_MLH OUT.md MANIFEST.json --cap-skeleton N --cap-robot N --cap-troll N --cap-goalie N
-Caps may be 'all' (= v1.0 behaviour). Output is deterministic.
+  python src/build.py football CLEAN_MLF OUT.md MANIFEST.json --cap N
+  python src/build.py hockey   CLEAN_MLH OUT.md MANIFEST.json --cap-skeleton N --cap-robot N --cap-troll N --cap-goalie N
+Caps may be 'all' (= core gore behaviour). Output is deterministic.
 """
 import argparse, hashlib, json, struct, sys, tempfile, zlib, importlib.util
 from pathlib import Path
@@ -39,7 +39,7 @@ def football(src, out, manifest, cap, blood=False, blood_cap=None, title=False, 
         v94 = load('build_xmlf_v094')
         v94.build(src, f'{d}/v10.md', f'{d}/v10.json')
         b = bytearray(Path(f'{d}/v10.md').read_bytes())
-    assert zlib.crc32(b) == 0xAAB8EF13, 'v1.0 reproduction failed'
+    assert zlib.crc32(b) == 0xAAB8EF13, 'core gore base reproduction failed'
     frames = []
     for g in range(4):
         rec = U32(orig, 0x509f8 + 4 * g)
@@ -81,11 +81,11 @@ def football(src, out, manifest, cap, blood=False, blood_cap=None, title=False, 
         end, lines_report = lines_patch.football(b, 0x3E0000, 0x3F0000)
     if blood or title or replay or lines:
         # group record pointers and title hooks live in the checksummed first MiB:
-        # recompute the game's own boot sum exactly as v1.0 does (build_xmlf_v093.checksum)
+        # recompute the game's own boot sum exactly as the core gore base does (build_xmlf_v093.checksum)
         struct.pack_into('>I', b, 0xfff38, sum(U32(b, a) for a in range(0, 0xfff1c, 4) if a != 0x18c) & 0xffffffff)
     struct.pack_into('>H', b, 0x18E, sum(U16(b, a) for a in range(0x200, len(b), 2)) & 0xffff)
     Path(out).write_bytes(b)
-    m = {'game': 'XMLF', 'version': 'v1.1-dev', 'base': 'v1.0 core gore (AAB8EF13)', 'cap_added_pieces_per_frame': cap,
+    m = {'game': 'XMLF', 'version': 'v1.0', 'base': 'core gore base (AAB8EF13)', 'cap_added_pieces_per_frame': cap,
          'source_crc32': f'{zlib.crc32(orig):08X}', 'target_crc32': f'{zlib.crc32(b):08X}',
          'target_sha256': hashlib.sha256(b).hexdigest(), 'size': len(b),
          'added_pieces_total_v10': sum(f['added_v10'] for f in frames), 'added_pieces_total': sum(f['added_kept'] for f in frames),
@@ -111,7 +111,7 @@ def hockey(src, out, manifest, caps, blood=False, blood_cap=None, title=False, r
         sp.create(Path(src), Path(f'{d}/stage.md'), Path(f'{d}/stage.json'), Path(f'{d}/stage.png'))
         gl.build(Path(src), Path(f'{d}/stage.md'), Path(f'{d}/v10.md'), Path(f'{d}/v10.json'))
         b = bytearray(Path(f'{d}/v10.md').read_bytes())
-    assert zlib.crc32(b) == 0x89535EE9, 'v1.0 reproduction failed'
+    assert zlib.crc32(b) == 0x89535EE9, 'core gore base reproduction failed'
     rows = []
     for s, cap in caps.items():
         na = U32(b, U32(b, 0x1C48C + 4 * s) + 4 * DEATH_ID[s]); oa = U32(orig, U32(orig, 0x1C48C + 4 * s) + 4 * DEATH_ID[s])
@@ -153,7 +153,7 @@ def hockey(src, out, manifest, caps, blood=False, blood_cap=None, title=False, r
     struct.pack_into('>H', b, 0x18E, 0)
     struct.pack_into('>H', b, 0x18E, sum(U16(b, i) for i in range(0x200, len(b), 2)) & 0xffff)
     Path(out).write_bytes(b)
-    m = {'game': 'XMLH', 'version': 'v1.1-dev', 'base': 'v1.0 species death effects (89535EE9)',
+    m = {'game': 'XMLH', 'version': 'v1.0', 'base': 'species death effects base (89535EE9)',
          'caps_added_pieces_per_frame': {NAMES[s]: c for s, c in caps.items()},
          'source_crc32': f'{zlib.crc32(orig):08X}', 'target_crc32': f'{zlib.crc32(b):08X}',
          'target_sha256': hashlib.sha256(b).hexdigest(), 'size': len(b),

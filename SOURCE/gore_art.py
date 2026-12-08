@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""XMLF/XMLH v1.1-dev: new gore debris art, drawn for these games.
+"""XMLF/XMLH: new gore debris art, drawn for these games.
 
 Eight 8x8 sprite tiles in the games' own style (1-pixel black outline,
 3-step grey shading, flat reds), drawn only with palette indices that are
