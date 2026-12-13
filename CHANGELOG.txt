@@ -10,10 +10,11 @@ Gore
 - Up to 7 added pieces per frame; measured at most 41 sprites and 16 on one line (limits 80 and 20)
 Extreme
 - Every big tackle throws a small spray that flies and lands: blood, dark fluid from robots, bone chips from skeletons (2 droplets per hit frame)
-- Lasting blood, oil and bone-dust stains on the field where players died; cleared at halftime and for a new game; hidden in the replay until the death happens
+- Lasting blood, oil and bone stains on the field where players died, up to 128 per half; skeletons leave bones and skulls; cleared at halftime and for a new game; hidden in the replay until the death happens
 - Death Index damage table $BB1EA: Annihilation 30 -> 60, Slaughter 13 -> 16, Bone Breaking 10 -> 12; Rough and Bloody unchanged
-- RESERVES on: 250 extra reserves per team per half; a dead player's record comes back at full health when nobody of that position is left, so the forfeit screen never comes up
+- RESERVES on: 250 extra reserves per team per half; a dead player's record comes back at full health when nobody of that position is left, so the forfeit screen never comes up; each reserve comes in under a new name (in-play messages, substitution page, coach screens)
 Death replays
+- When the automatic replay ends, the screen stays black until live play is ready; the old replay picture no longer shows for a few frames
 - The game's own instant replay starts by itself after a play in which a player or the ref died
 - Slowed to 1/6 speed, starting just before the death, about 5 to 6 seconds; any button skips it
 - Never runs in the attract demo
