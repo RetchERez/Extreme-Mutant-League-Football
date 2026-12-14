@@ -127,6 +127,30 @@ ART = {
         '........kkkkkg..'],
 }
 SETS = ('blood_a', 'blood_b', 'oil', 'bone')
+# Football guts (2026-12-13, user: brains and intestines, 'whatever is gorey enough'): every other flesh death leaves a
+# tangle of intestines (salmon/pink, palette line 3) in blood instead of the second blood layout. Football draws only the top half and turns it
+# 180 degrees for the bottom, so the heap is the top half twice. Same 2 tiles as blood_b: no new VRAM.
+ART['guts'] = [
+    '................',
+    '..ooo....oooo...',
+    '.opppo..oppsso..',
+    'opsssmooopssmmo.',
+    'osmoosmosmoosmo.',
+    'osmrrosmsmorrsmo',
+    '.ommorrommorrrmo',
+    '..oorrrrrrrrrooo',
+    'ooorrrrrrrrroo..',
+    'omrrrommorrommo.',
+    'omsrromsmsorrmso',
+    '.omsoomsomsoomso',
+    '.ommsspooomssspo',
+    '..ossppo..opppo.',
+    '...oooo....ooo..',
+    '................',
+]
+FB_SETS = ('blood_a', 'guts', 'oil', 'bone')   # Hockey keeps SETS (blood_b)
+FB_PAL3 = {'.': 0, 'o': 15, 'r': 10, 'd': 3, 'p': 2, 's': 7, 'm': 5}   # palette line 3 (same in every match): guts set
+FB_LINE3 = {1}                                  # kinds drawn with palette line 3
 # Bone remains: 4 styles from the one 2x2 bone set (no extra tiles in Hockey). Per cell (TL, TR, BL, BR):
 # (quadrant of the 16x16 art 0 TL 1 TR 2 BL 3 BR, flip 1 = H, 2 = V, 3 = both). Bone + skull, mirrored; two bones
 # (bottom row = the top row turned 180 degrees, no skull), mirrored. No upside-down skull.
@@ -727,7 +751,7 @@ FB_NT1 = 2                   # (qa/stains/vfree2.log: free run $7E0 x 6, never n
 
 def fb_art():
     """block 0 (8 tiles at FB_T0): blood_a, blood_b, oil top halves, bone TL/TR; block 1 (FB_T1): bone BL/BR"""
-    a0 = b''.join(tiles16(ART[s], FB_PAL)[:64] for s in SETS)
+    a0 = b''.join(tiles16(ART[s], FB_PAL3 if s == 'guts' else FB_PAL)[:64] for s in FB_SETS)
     a1 = tiles16(ART['bone'], FB_PAL)[64:128]
     return a0, a1
 
@@ -749,7 +773,7 @@ def fb_styles():
 def fb_word(kind, k):
     """plane-A word of cell k (0 TL, 1 TR, 2 BL, 3 BR) of a splat of this kind (high priority, palette line 2)"""
     s, q, f = fb_styles()[kind][k]
-    return 0xC000 | (f << 11) | fb_tile(s, q)
+    return (0xE000 if kind in FB_LINE3 else 0xC000) | (f << 11) | fb_tile(s, q)
 
 
 FB_NKIND = 7

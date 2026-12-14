@@ -46,13 +46,13 @@ FLUID = {0: 'blood', 2: 'blood', 3: 'oil'}
 OIL_REMAP = {10: 11}
 # Debris (flesh groups 0 and 2 only; groups 1 and 3 each draw two different
 # team body types, skeleton/robot and robot/alien, so no shared debris fits them).
-GIB_ART = ['eye', 'flesh', 'bone', 'rib', 'chip', 'char', 'ember']
+GIB_ART = ['eye', 'flesh', 'bone', 'rib', 'chip', 'char', 'ember', 'brain', 'guts']
 # Fire-pit death ($D4698 after hazard type $2C38 at $C39F8; traced, QA section 13): every body
 # type is forced to group 0, variant 1, frames 42-43 (charred skeleton crumbling to ash).
 # Species-neutral extras only: charred lumps resting around the ash, embers rising.
 BURN = {'variant': 1, 'frames': {42: ['gib_ember@2,4', 'gib_ember@3,5', 'gib_char@20,0', 'gib_char@20,1', 'gib_char@20,2'],
                                  43: ['gib_ember@5,6', 'gib_char@20,0', 'gib_char@20,1', 'gib_char@20,2', 'gib_char@20,3']}}
-GIB_SET = ['flesh', 'flesh', 'bone', 'flesh']    # four pieces per death, one per arc slot; no loose eye: the head is still drawn (qa/limbs/REPORT.md)
+GIB_SET = ['brain', 'guts', 'bone', 'flesh']     # four pieces per death, one per arc slot (slots 0-1 fly in the explosion, all four rest); no loose eye: the head is still drawn (qa/limbs/REPORT.md). 2026-12-13: brain matter + guts
 GIB_STEP = 1                                      # physics steps per death frame
 
 
@@ -107,7 +107,10 @@ def apply(orig, b, at, offs_by_group, cap):
     # new debris art (src/gore_art.py), flesh groups only: single 8x8 tiles, same palette line as the splatter
     gattr = srcp['spray'][0][1] & ~0x18
     for name in GIB_ART:
-        srcp['gib_' + name] = (bytes([0, gattr, 0, 0, 0, 0]), gore_art.tile(name, 'football'), -1)
+        # the emitter's branch for these objects XORs the whole piece attr byte into the object's attr (palette bits 5-6
+        # included, $DABF6/$DAD82); groups 0 and 2 draw on palette line 1, so bits 0x40 (2) XOR 1 = line 3
+        at_ = (gattr & ~0x60) | 0x40 if name in gore_art.LINE3 else gattr   # measured: bits 0x60 gave line 2 -> object line 1
+        srcp['gib_' + name] = (bytes([0, at_, 0, 0, 0, 0]), gore_art.tile(name, 'football'), -1)
     for g in FLUID:
         r, (ot, fr, pc, art) = rec_of(b, g)
         nv = U16(b, r)

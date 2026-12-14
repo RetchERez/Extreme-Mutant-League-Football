@@ -124,12 +124,38 @@ ART = {
         '.R......',
         '.r..R...',
         '........'],
+    # 2026-12-13 Football explosion gibs (user: brains and intestines). The game still draws the head in its
+    # explosion frames, so this is spattered brain matter (folded pink, palette line 3), not a whole brain.
+    'brain': [
+        '........',
+        '..KKKK..',
+        '.KPSPSK.',
+        'KPSPPSMK',
+        'KSPMSPMK',
+        'KMSMRMMK',
+        '.KMMMKR.',
+        '..KKK.R.'],
+    'guts': [           # loop of intestine, wet highlight, dark underside
+        '..KKKK..',
+        '.KPSSSK.',
+        'KPSKKSMK',
+        'KSK.KSMK',
+        '.KKKSMK.',
+        '.KPSMK..',
+        'KSMKK...',
+        '.KK.....'],
 }
 ORDER = ['eye', 'flesh', 'bone', 'rib', 'chip', 'bolt', 'plate', 'spring']
 PAL = {
     'hockey':   {'.': 0, 'K': 15, 'W': 12, 'G': 13, 'D': 14, 'R': 10, 'r': 1},
     'football': {'.': 0, 'K': 15, 'W': 12, 'G': 13, 'D': 14, 'R': 10, 'r': 11},
 }
+# Football palette line 3 is identical in all 22 team dumps (re/palettes/mlf_teams): 1 tan, 2 pale pink, 3 near-black
+# red, 5 dark red-brown, 7 salmon, 10 red, 13 red-orange, 15 black. Brain and guts use it (user: pink brains, guts the
+# colour of guts); their pieces carry palette line 3 (src/blood_football.py).
+PAL['football3'] = {'.': 0, 'K': 15, 'P': 2, 'S': 7, 'M': 5, 'R': 10, 'T': 1, 'X': 13, 'r': 3}
+LINE3 = {'brain', 'guts'}
+
 KINDS = {  # which debris each body type may shed
     'flesh':    ['eye', 'flesh', 'bone', 'flesh', 'rib', 'eye', 'chip', 'flesh'],
     'skeleton': ['bone', 'rib', 'chip', 'bone', 'rib', 'chip', 'bone', 'rib'],
@@ -139,7 +165,7 @@ KINDS = {  # which debris each body type may shed
 
 def tile(name, game):
     """One 8x8 4bpp tile, rows of 4 bytes, high nibble = left pixel."""
-    m = PAL[game]; rows = ART[name]
+    m = PAL['football3' if game == 'football' and name in LINE3 else game]; rows = ART[name]
     assert len(rows) == 8 and all(len(r) == 8 for r in rows), name
     out = bytearray()
     for r in rows:

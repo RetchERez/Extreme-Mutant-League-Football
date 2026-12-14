@@ -3,7 +3,7 @@ By RetchERezzed
 
 v1.0 (2026-12-13)
 Gore
-- Added debris on death frames: explosion gibs (flesh chunks, bones) that land and stay beside the body
+- Added debris on death frames: explosion gibs (brain matter, intestines, flesh chunks, bones) that land and stay beside the body
 - Debris drawn at the game's own sprite scale
 - Body-part counts checked frame by frame: no second head, extra limbs or loose eyes next to an intact head
 - Hit blood on brutes and trolls; pools that grow under the dead; fire-pit char and embers; dark fluid for robots
@@ -12,9 +12,10 @@ Extreme
 - Every big tackle throws a small spray that flies and lands: blood, dark fluid from robots, bone chips from skeletons (2 droplets per hit frame)
 - Bones and skulls on the field get kicked around: a player or ref who runs through one knocks it two steps along the turf; the two most recent kicks tumble through the air before they land
 - In crowded tackles the gore gives way to the players: added blood and bone pieces draw behind bodies, and when a line holds more sprites than the console can show, a gore piece drops out instead of part of a player
-- Lasting blood, oil and bone stains on the field where players died, up to 128 per half; skeletons leave bones and skulls; cleared at halftime and at every new game, demo and return to the setup screen; hidden under coach and referee speech screens; hidden in the replay until the death happens
+- Lasting blood, guts, oil and bone stains on the field where players died, up to 128 per half; every other flesh death leaves a heap of intestines in the blood; skeletons leave bones and skulls; cleared at halftime and at every new game, demo and return to the setup screen; hidden under coach and referee speech screens; hidden in the replay until the death happens
 - Death Index damage table $BB1EA: Annihilation 30 -> 60, Slaughter 13 -> 16, Bone Breaking 10 -> 12; Rough and Bloody unchanged
 - RESERVES on: 250 extra reserves per team per half; a dead player's record comes back at full health when nobody of that position is left, so the forfeit screen never comes up; each reserve comes in under a new name (in-play messages, substitution page, coach screens)
+- New defense trick play APOCALYPSE, 7th in the Special list after Bribe Ref: for 60 game updates after the snap (about 5 seconds) every computer-run player on both teams except the ball carrier goes after the nearest standing opponent with the game's own chase-and-dive move; then they go back to chasing the ball carrier, so the down ends the normal way; APOCALYPSE shows in big letters during the brawl; the menu shows the Blitzkrieg diagram (its formation); usable any number of times per game
 Death replays
 - When the automatic replay ends, the screen stays black until live play is ready, then comes back at full colour; the old replay picture no longer shows for a few frames
 - Either controller can skip the automatic replay, in 1-player and 2-player games

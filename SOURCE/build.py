@@ -96,6 +96,8 @@ def football(src, out, manifest, cap, blood=False, blood_cap=None, title=False, 
         assert blood, '--extreme needs --blood (4 MiB ROM; boot sum recomputed below)'
         sys.path.insert(0, str(HERE / 'extreme')); import fb_rules
         parts_report['extreme_rules'] = fb_rules.apply(orig, b)
+        import apocalypse                                        # APOCALYPSE trick play (src/extreme/apocalypse.py)
+        parts_report['apocalypse'] = apocalypse.apply(orig, b)
     import fb_speed                                             # bit-exact faster routines (src/fixes/fb_speed.py)
     parts_report['speed'] = fb_speed.apply(orig, b)
     if blood or title or replay or lines:
