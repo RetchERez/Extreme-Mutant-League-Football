@@ -18,7 +18,7 @@ A gore and personality update for Mutant League Football (Sega Genesis / Mega Dr
 - Body parts add up: no death shows a second head, extra limbs or extra eyes
 
 **Extreme rules**
-- Death Index ANNIHILATION hits twice as hard: about three times as many deaths
+- Death Index ANNIHILATION hits harder: about a third more deaths than the original
 - With RESERVES on, each team gets 250 extra reserves every half, so a game never ends in a forfeit; each reserve comes in under a new name
 - New defense trick play APOCALYPSE, in Special right after Bribe Ref: the word APOCALYPSE comes up at the snap, and for about 5 seconds after the snap every player on both teams goes after the nearest opponent and tackles them (only the ball carrier and the players you control are left alone); deaths don't stop the play, and when the brawl ends everyone chases the ball and the down ends the normal way
 
@@ -68,7 +68,7 @@ Teams, fields, hazards and controls are unchanged, and so is the AI outside an A
 Download `XMLF_v1.0.bps` from the release and apply it to a clean ROM with any BPS patcher (Floating IPS, beat or Rom Patcher JS).
 
 - Clean ROM: Mutant League Football (USA, Europe), 1,048,576 bytes, CRC32 `DCE29C9D`
-- Result: 4,194,304 bytes, CRC32 `176BBCC8`
+- Result: 4,194,304 bytes, CRC32 `BD7EB045`
 
 Set the Death Index to ANNIHILATION and RESERVES to ON for the full carnage.
 
