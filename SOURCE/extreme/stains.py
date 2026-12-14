@@ -148,7 +148,10 @@ ART['guts'] = [
     '...oooo....ooo..',
     '................',
 ]
-FB_SETS = ('blood_a', 'guts', 'oil', 'bone')   # Hockey keeps SETS (blood_b)
+FB_SETS = ('blood_a', 'guts', 'oil', 'bone')
+HK_SETS = FB_SETS            # 2026-12-13: Hockey flesh deaths leave the same gut pile (full 16x16) in place of blood_b
+HK_PAL3 = {'.': 0, 'o': 5, 'r': 7, 'd': 15, 'p': 12, 's': 12, 'm': 13}   # Hockey palette line 3 (same in all 23 arenas)
+HK_LINE3 = {1}               # tile sets drawn with palette line 3
 FB_PAL3 = {'.': 0, 'o': 15, 'r': 10, 'd': 3, 'p': 2, 's': 7, 'm': 5}   # palette line 3 (same in every match): guts set
 FB_LINE3 = {1}                                  # kinds drawn with palette line 3
 # Bone remains: 4 styles from the one 2x2 bone set (no extra tiles in Hockey). Per cell (TL, TR, BL, BR):
@@ -203,6 +206,9 @@ HK_ALTVIEW = 0xFFFFBDBA      # nonzero = other rink view ($5AC2 swaps axes); no 
 HK_DMA = 0x14806
 HK_DRAW = 0x14E6A
 HK_DEATH_SITE = 0x8AC4       # addq.b #1,$71(a5); rts
+HK_TICK_SITE = 0x8ACA        # lea $18(a5),a5; btst #7,6(a5): second death step, run every update while the body's animation plays
+HK_LAND = {1: 6, 2: 12, 3: 3, 4: 5}   # species: animation frame ($22 of the player) in which the remains land; the stains
+                             # appear then (2026-12-13; they used to appear at the death call, about 22 frames before a troll bursts)
 HK_CB_SITE = 0x14CD0         # long immediate of move.l #$14E6A,$14(a5)
 # splat layouts (dx, dy of the 16x16 top-left from the feet, style); the game leaves the corpse
 # (about 54x24 px, its own red pool or bone pile included) on the ice, so splats sit at its edges.
@@ -238,8 +244,8 @@ def style_quads():
 
 
 def hk_words(t0):
-    """ROM word table: 4 nametable words per style (palette 1 like the ice, flips per cell)"""
-    return b''.join(W(0x2000 | (f << 11) | (t0 + 4 * s + q)) for sty in style_quads() for s, q, f in sty)
+    """ROM word table: 4 nametable words per style (palette 1 like the ice, guts palette 3, flips per cell)"""
+    return b''.join(W((0x6000 if s in HK_LINE3 else 0x2000) | (f << 11) | (t0 + 4 * s + q)) for sty in style_quads() for s, q, f in sty)
 
 
 def _btst_dyn(d, disp, a):
@@ -249,6 +255,7 @@ def _btst_dyn(d, disp, a):
 
 def hk_code(org, ram, t0, tbl=None):
     CNT, PER, BASE, ANYHID, NDEATH, MAG, ENT = ram, ram + 2, ram + 4, ram + 6, ram + 7, ram + 8, ram + 16
+    PEND = ram + 12                        # word: bit n = player record n died and his stains have not landed yet
     DIRTY = ram + 10                       # rows were drawn without stains during an auto-replay skip-ahead
     T = tbl or {}
     WT = T.get('words', 0)
@@ -370,8 +377,10 @@ def hk_code(org, ram, t0, tbl=None):
     a.rts()
 
     # ---- death hook (jmp from $8AC4; a5 = player)
-    a.label('death')
-    a.addq('b', 1, '$71(a5)')
+    # ---- land: lay the stains of player a5 (called by tick). The two nops stand where the death hook's addq was, so
+    # 'wrap' below keeps its address: the game stores that pointer in RAM, and save states of build 466DC65E hold it
+    a.label('land')
+    a.nop(); a.nop()
     a.movem_push(0xFF, 0x1F)
     a.br('bsr', 'chkper')
     a.tst('w', HK_ALTVIEW)
@@ -656,6 +665,54 @@ def hk_code(org, ram, t0, tbl=None):
     a.clr('w', 0xFFFFC2D2)
     a.rts()
 
+    # ---- death hook (jmp from $8AC4; a5 = player): remember that his stains are still to come
+    a.label('death')
+    a.addq('b', 1, '$71(a5)')
+    a.movem_push(0xFF, 0x1F)
+    a.br('bsr', 'pidx')
+    a.move('w', PEND, 'd1')
+    a.raw(W(0x01C1))                       # bset d0,d1
+    a.move('w', 'd1', PEND)
+    a.movem_pop(0xFF, 0x1F)
+    a.rts()
+    # pidx: a5 = player record -> d0 = 0-11 (6 x $76 bytes from $FFB46E, 6 from $FFB918)
+    a.label('pidx')
+    a.move('l', 'a5', 'd0')
+    a.subi('w', 0xB46E, 'd0')
+    a.cmpi('w', 0x4AA, 'd0')
+    a.br('bcs', 'px_1')
+    a.subi('w', 0x4AA - 6 * 0x76, 'd0')
+    a.label('px_1')
+    a.raw(W(0x0280) + L(0xFFFF))           # andi.l #$FFFF,d0
+    a.raw(W(0x80FC) + W(0x76))             # divu.w #$76,d0
+    a.rts()
+    # ---- tick (jsr from $8ACA, a5 = dead player, every update of his death animation)
+    a.label('tick')
+    a.movem_push(0xFF, 0x1F)
+    a.br('bsr', 'pidx')
+    a.move('w', PEND, 'd1')
+    a.raw(W(0x0101))                       # btst d0,d1
+    a.br('beq', 'tk_out')
+    a.btst(7, '$1e(a5)')                   # animation over: land now whatever the frame
+    a.br('beq', 'tk_go')
+    a.raw(W(0x206D) + W(0x36))             # movea.l $36(a5),a0
+    a.move('b', '$7(a0)', 'd2')
+    a.andi('w', 15, 'd2')
+    a.move('b', '$22(a5)', 'd3')
+    for sp_, k_ in sorted(HK_LAND.items()):
+        a.cmpi('w', sp_, 'd2')
+        a.br('bne', 'tk_n%d' % sp_)
+        a.cmpi('b', k_, 'd3')
+        a.br('bcs', 'tk_out')
+        a.label('tk_n%d' % sp_)
+    a.label('tk_go')
+    a.raw(W(0x0181))                       # bclr d0,d1
+    a.move('w', 'd1', PEND)
+    a.br('bsr', 'land')
+    a.label('tk_out')
+    a.movem_pop(0xFF, 0x1F)
+    a.raw(bytes.fromhex('4bed0018082d00070006'))   # the replaced code; its Z flag is the result
+    a.rts()
     # ---- pick: d0 = species -> a2 = splat list (each kind alternates two layouts by the death count)
     a.label('pick')
     for sp, la, lb in ((2, 'robo', 'robb'), (1, 'skla', 'sklb'), (None, 'flsa', 'flsb')):
@@ -697,7 +754,7 @@ def apply_hockey(orig, b, base=0x320000, ram=0xFFFFF400):
     n_rink = U16(orig, HK_HDR + 6); assert n_rink == 0x3DE
     t0 = 1 + n_rink                                     # first stain tile ($3DF)
     pats = bytes(orig[0x28588:0x28588 + 32 * n_rink])
-    art = b''.join(tiles16(ART[s], HK_PAL) for s in SETS)
+    art = b''.join(tiles16(ART[s], HK_PAL3 if i in HK_LINE3 else HK_PAL) for i, s in enumerate(HK_SETS))
     assert len(art) == 16 * 32
     pat_at = base
     b[pat_at:pat_at + len(pats) + len(art)] = pats + art
@@ -719,6 +776,8 @@ def apply_hockey(orig, b, base=0x320000, ram=0xFFFFF400):
     struct.pack_into('>IH', b, HK_HDR, pat_at, 1)
     struct.pack_into('>H', b, HK_HDR + 6, n_rink + 16)
     b[HK_DEATH_SITE:HK_DEATH_SITE + 6] = W(0x4EF9) + L(a.labels['death'])
+    assert b[HK_TICK_SITE:HK_TICK_SITE + 10].hex() == '4bed0018082d00070006' == orig[HK_TICK_SITE:HK_TICK_SITE + 10].hex()
+    b[HK_TICK_SITE:HK_TICK_SITE + 10] = W(0x4EB9) + L(a.labels['tick']) + W(0x4E71) * 2
     struct.pack_into('>I', b, HK_CB_SITE, a.labels['wrap'])
     b[HK_RF_SITE:HK_RF_SITE + 6] = W(0x4EB9) + L(a.labels['rf'])
     b[HK_DROP_SITE:HK_DROP_SITE + 6] = W(0x4EF9) + L(a.labels['drop'])
@@ -728,7 +787,7 @@ def apply_hockey(orig, b, base=0x320000, ram=0xFFFFF400):
     return end, {'rom': [hex(base), hex(end)], 'ram': [hex(ram & 0xFFFFFF), hex((ram + 16 + ES * HK_N - 1) & 0xFFFFFF)],
                  'tiles': [hex(t0), hex(t0 + 15)], 'cells_max': HK_N,
                  'entry': {k: hex(v) for k, v in a.labels.items() if k in ('death', 'wrap', 'chkper', 'addcell')},
-                 'sites': [hex(x) for x in (HK_HDR, HK_DEATH_SITE, HK_CB_SITE, HK_RF_SITE, HK_DROP_SITE, HK_RST_SITE, HK_EXIT_SITE, HK_NEWGAME_SITE)], 'listing_lines': len(lst)}
+                 'sites': [hex(x) for x in (HK_HDR, HK_DEATH_SITE, HK_TICK_SITE, HK_CB_SITE, HK_RF_SITE, HK_DROP_SITE, HK_RST_SITE, HK_EXIT_SITE, HK_NEWGAME_SITE)], 'listing_lines': len(lst)}
 
 
 # ------------------------------------------------------------------ football

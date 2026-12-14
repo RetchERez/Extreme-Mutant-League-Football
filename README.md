@@ -9,11 +9,10 @@ A gore and personality update for Mutant League Football (Sega Genesis / Mega Dr
 **Gore**
 - Explosion deaths throw brain matter, loops of intestine, flesh chunks and bones that land beside the body and stay with the blood pool
 - Brutes and trolls bleed when tackled, knocked down and killed; pools grow under the dead
-- Every big tackle throws a small spray that flies and lands: blood, dark fluid from robots, bone chips from skeletons
+- Hard tackles draw blood: spray when a body is sent tumbling, then a pool and drops on the ground where it lands; dark fluid from robots, bone chips from skeletons
 - Blood, guts, oil and bone stains stay on the field where players died, until halftime: up to 128 per half; every other flesh death leaves a heap of intestines in the blood
 - Bones and skulls on the field get kicked around: a player or ref who runs through one knocks it two steps along the turf; the two most recent kicks tumble through the air before they land
 - In crowded tackles the gore gives way to the players: added blood and bone pieces draw behind bodies, and when a line holds more sprites than the console can show, a gore piece drops out instead of part of a player
-- Fire-pit deaths leave charred lumps and rising embers
 - Robots leak dark fluid instead of blood; skeletons never bleed
 - New debris art drawn at the game's own sprite scale, in its outlined pixel style and in colors that match every team
 - Body parts add up: no death shows a second head, extra limbs or extra eyes
@@ -33,14 +32,15 @@ A gore and personality update for Mutant League Football (Sega Genesis / Mega Dr
 
 **Title screen**
 - New EXTREME title logo
+- The setup menu says BLOODBOWL and RESUME BLOODBOWL in place of PLAYOFFS and CONTINUE PLAYOFFS
 
 Teams, fields, hazards and controls are unchanged, and so is the AI outside an APOCALYPSE down.
 
 | | | |
 |---|---|---|
-| ![](SCREENSHOTS/01_title.png) | ![](SCREENSHOTS/02_team_select.png) | ![](SCREENSHOTS/03_options_annihilation_reserves.png) |
-| ![](SCREENSHOTS/04_cemetery_field_intro.png) | ![](SCREENSHOTS/05_hellfield_pile_deaths.png) | ![](SCREENSHOTS/06_hump_dome_deaths.png) |
-| ![](SCREENSHOTS/07_hump_dome_stains_late_half.png) | ![](SCREENSHOTS/08_ice_bone_stains_late_half.png) | ![](SCREENSHOTS/09_monster_field_tackle_spray.png) |
+| ![](SCREENSHOTS/01_title.png) | ![](SCREENSHOTS/16_bloodbowl_menu.png) | ![](SCREENSHOTS/03_options_annihilation_reserves.png) |
+| ![](SCREENSHOTS/04_cemetery_field_intro.png) | ![](SCREENSHOTS/05_monster_field_pile_deaths.png) | ![](SCREENSHOTS/06_hump_dome_deaths.png) |
+| ![](SCREENSHOTS/07_hump_dome_stains_late_half.png) | ![](SCREENSHOTS/08_ice_field_deaths.png) | ![](SCREENSHOTS/09_monster_field_tackle_spray.png) |
 | ![](SCREENSHOTS/10_hump_dome_auto_replay.png) | ![](SCREENSHOTS/11_reserve_kill_message.png) | ![](SCREENSHOTS/12_substitution_page_reserve.png) |
 
 **Deaths**
@@ -68,7 +68,7 @@ Teams, fields, hazards and controls are unchanged, and so is the AI outside an A
 Download `XMLF_v1.0.bps` from the release and apply it to a clean ROM with any BPS patcher (Floating IPS, beat or Rom Patcher JS).
 
 - Clean ROM: Mutant League Football (USA, Europe), 1,048,576 bytes, CRC32 `DCE29C9D`
-- Result: 4,194,304 bytes, CRC32 `3F0DD079`
+- Result: 4,194,304 bytes, CRC32 `176BBCC8`
 
 Set the Death Index to ANNIHILATION and RESERVES to ON for the full carnage.
 

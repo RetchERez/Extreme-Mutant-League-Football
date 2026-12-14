@@ -6,10 +6,10 @@ Gore
 - Added debris on death frames: explosion gibs (brain matter, intestines, flesh chunks, bones) that land and stay beside the body
 - Debris drawn at the game's own sprite scale
 - Body-part counts checked frame by frame: no second head, extra limbs or loose eyes next to an intact head
-- Hit blood on brutes and trolls; pools that grow under the dead; fire-pit char and embers; dark fluid for robots
+- Hit blood on brutes and trolls; pools that grow under the dead; dark fluid for robots
 - Up to 7 added pieces per frame; measured at most 41 sprites and 16 on one line (limits 80 and 20)
 Extreme
-- Every big tackle throws a small spray that flies and lands: blood, dark fluid from robots, bone chips from skeletons (2 droplets per hit frame)
+- Hard tackles draw blood: spray when a body is sent tumbling, then a pool and drops on the ground where it lands; dark fluid from robots, bone chips from skeletons; nothing shows before the hit
 - Bones and skulls on the field get kicked around: a player or ref who runs through one knocks it two steps along the turf; the two most recent kicks tumble through the air before they land
 - In crowded tackles the gore gives way to the players: added blood and bone pieces draw behind bodies, and when a line holds more sprites than the console can show, a gore piece drops out instead of part of a player
 - Lasting blood, guts, oil and bone stains on the field where players died, up to 128 per half; every other flesh death leaves a heap of intestines in the blood; skeletons leave bones and skulls; cleared at halftime and at every new game, demo and return to the setup screen; hidden under coach and referee speech screens; hidden in the replay until the death happens
@@ -22,8 +22,9 @@ Death replays
 - The game's own instant replay starts by itself after a play in which a player or the ref died
 - Slowed to 1/6 speed, starting just before the death, about 5 to 6 seconds; any button skips it
 - Never runs in the attract demo
-Title screen
+Title screen and menu
 - EXTREME title logo
+- The setup menu says BLOODBOWL and RESUME BLOODBOWL in place of PLAYOFFS and CONTINUE PLAYOFFS; the bracket rounds keep their own names
 Coaches and refs
 - 89 new lines across all six coaches and the ref, written to match each coach's original voice
 - Halftime: every coach has new lines for way ahead, ahead, tied, behind and way behind

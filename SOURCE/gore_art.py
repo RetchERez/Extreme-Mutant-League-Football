@@ -135,6 +135,15 @@ ART = {
         'KMSMRMMK',
         '.KMMMKR.',
         '..KKK.R.'],
+    'brain_hk': [       # Hockey: line 3 has one pink, so the folds are drawn in red
+        '..KKKK..',
+        '.KPSRSK.',
+        'KPSRSSRK',
+        'KSRSSRSK',
+        'KSSRSRSK',
+        '.KRSSRSK',
+        '..KKKKR.',
+        '......R.'],
     'guts': [           # loop of intestine, wet highlight, dark underside
         '..KKKK..',
         '.KPSSSK.',
@@ -155,6 +164,9 @@ PAL = {
 # colour of guts); their pieces carry palette line 3 (src/blood_football.py).
 PAL['football3'] = {'.': 0, 'K': 15, 'P': 2, 'S': 7, 'M': 5, 'R': 10, 'T': 1, 'X': 13, 'r': 3}
 LINE3 = {'brain', 'guts'}
+# Hockey palette line 3, identical for all 23 teams (re/palettes/mlh_teams): 5 near-black, 7 red, 9 white, 10 grey, 11 dark grey,
+# 12 flesh pink, 13 tan, 15 dark brown. The whole flesh cluster is drawn with it (src/blood_hockey.py, LINE3_BIT).
+PAL['hockey3'] = {'.': 0, 'K': 5, 'W': 9, 'G': 10, 'D': 11, 'R': 7, 'r': 15, 'P': 9, 'S': 12, 'M': 13}
 
 KINDS = {  # which debris each body type may shed
     'flesh':    ['eye', 'flesh', 'bone', 'flesh', 'rib', 'eye', 'chip', 'flesh'],
@@ -207,15 +219,18 @@ def debris_pos(slot, t, box):
 # 16x16 debris clusters (one sprite = several gibs), for frames with little
 # sprite room (Hockey's per-frame cap). Items are placed at 8x8 offsets.
 CLUSTERS = {
-    'flesh':    [('flesh', 1, 1), ('bone', 6, 8), ('tooth', 9, 1)],   # no eye: Hockey trolls/goalies keep theirs on the head
+    'flesh':    [('brain_hk', 0, 0), ('guts', 8, 1), ('bone', 1, 9)],   # no eye: Hockey trolls/goalies keep theirs on the head
     'skeleton': [('bone', 0, 0), ('rib', 7, 5), ('chip', 1, 9)],
     'robot':    [('bolt', 0, 1), ('plate', 8, 6), ('spring', 2, 8)],
 }
 
 
+CLUSTER_LINE3 = {'flesh'}
+
+
 def cluster_tiles(kind, game):
     """16x16 cluster as 4 tiles in VDP order (column-major: TL, BL, TR, BR)."""
-    m = PAL[game]; px = [[0] * 16 for _ in range(16)]
+    m = PAL['hockey3' if game == 'hockey' and kind in CLUSTER_LINE3 else game]; px = [[0] * 16 for _ in range(16)]
     for name, ox, oy in CLUSTERS[kind]:
         for y, row in enumerate(ART[name]):
             for x, c in enumerate(row):
