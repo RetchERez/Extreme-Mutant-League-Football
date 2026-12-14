@@ -11,6 +11,8 @@ A gore and personality update for Mutant League Football (Sega Genesis / Mega Dr
 - Brutes and trolls bleed when tackled, knocked down and killed; pools grow under the dead
 - Every big tackle throws a small spray that flies and lands: blood, dark fluid from robots, bone chips from skeletons
 - Blood, oil and bone stains stay on the field where players died, until halftime: up to 128 per half
+- Bones and skulls on the field get kicked around: a player or ref who runs through one knocks it two steps along the turf; the two most recent kicks tumble through the air before they land
+- In crowded tackles the gore gives way to the players: added blood and bone pieces draw behind bodies, and when a line holds more sprites than the console can show, a gore piece drops out instead of part of a player
 - Fire-pit deaths leave charred lumps and rising embers
 - Robots leak dark fluid instead of blood; skeletons never bleed
 - New debris art drawn at the game's own sprite scale, in its outlined pixel style and in colors that match every team
@@ -40,19 +42,33 @@ Teams, fields, hazards, AI and controls are unchanged.
 | ![](SCREENSHOTS/07_hump_dome_stains_late_half.png) | ![](SCREENSHOTS/08_ice_bone_stains_late_half.png) | ![](SCREENSHOTS/09_monster_field_tackle_spray.png) |
 | ![](SCREENSHOTS/10_hump_dome_auto_replay.png) | ![](SCREENSHOTS/11_reserve_kill_message.png) | ![](SCREENSHOTS/12_substitution_page_reserve.png) |
 
+**Deaths**
+
+| | |
+|---|---|
+| ![](SCREENSHOTS/XMLF_v1.0_death.gif) | ![](SCREENSHOTS/XMLF_v1.0_bloody_death.gif) |
+
+**Kicked bones** (a skull and bone knocked along as players run through)
+
+![](SCREENSHOTS/13_kicked_bones.png)
+
+**Gore behind bodies in tackles** (before / after)
+
+![](SCREENSHOTS/14_tackle_gore_behind_bodies.png)
+
 ## How to apply
 
 Download `XMLF_v1.0.bps` from the release and apply it to a clean ROM with any BPS patcher (Floating IPS, beat or Rom Patcher JS).
 
 - Clean ROM: Mutant League Football (USA, Europe), 1,048,576 bytes, CRC32 `DCE29C9D`
-- Result: 4,194,304 bytes, CRC32 `0484E262`
+- Result: 4,194,304 bytes, CRC32 `24980DF5`
 
 Set the Death Index to ANNIHILATION and RESERVES to ON for the full carnage.
 
 ## Known limits
 
-- Tested in the BlastEm and PicoDrive emulators; not yet tested on real hardware or flash carts
+- Tested in the BlastEm, PicoDrive and Genesis Plus GX emulators; not yet tested on real hardware or flash carts
 - Reserve names repeat after 60 reserves on one team
-- Full seasons, playoffs, passwords and 2-player matches have not been played through
+- Playoffs, passwords and 2-player games were tested in emulators with scripted input, not by hand
 
 No ROMs are included. `SOURCE/build.py` rebuilds the result byte for byte from the clean ROM.

@@ -39,6 +39,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import gore_art            # noqa: E402
 import blood_football as bf  # noqa: E402
+import fb_sprord            # noqa: E402
+SPRORD = __import__('os').environ.get('HITBLOOD_FB_SPRORD', '1') == '1'   # env = QA A/B only
 
 U16 = lambda b, a: struct.unpack_from('>H', b, a)[0]
 U32 = lambda b, a: struct.unpack_from('>I', b, a)[0]
@@ -210,6 +212,9 @@ def apply_football(orig, b, offs_by_group, cap):
                 struct.pack_into('>H', b, nfr_tab + 4 * fi, idx); struct.pack_into('>H', b, nfr_tab + 4 * fi + 2, n + len(new))
                 added += len(new); changed += 1; per_frame[fi] = already + len(new)
         assert np_end <= hi, 'Football hitblood area overflow'
+        if SPRORD:   # gore pieces carry fb_sprord.GORE so they yield to bodies (fb_sprord.py)
+            mk, cf = fb_sprord.mark_group(orig, b, ofr, nfr_tab, cur_pc, nfr)
+            assert cf == 0, ('piece is both body and gore', g, cf)
         struct.pack_into('>I', b, rec + 14, nfr_tab)
         struct.pack_into('>I', b, rec + 18, cur_pc)
         struct.pack_into('>I', b, rec + 26, nart)
@@ -217,7 +222,14 @@ def apply_football(orig, b, offs_by_group, cap):
                                'art_old': hex(art), 'art_new': hex(nart), 'tile_shift': K, 'tiles': {n: hex(a) for n, a in tiles.items()},
                                'hit_frames_relative': hit, 'frames_changed': changed, 'pieces_added': added,
                                'max_added_per_frame_incl_existing': max(per_frame.values()) if per_frame else 0}
+        if SPRORD:
+            report['groups'][g]['gore_marked'] = mk
         cur = np_end
+    if SPRORD:
+        org = (cur + 0xFF) & ~0xFF
+        report['sprord'] = fb_sprord.apply(b, org)
+        cur = int(report['sprord']['end'], 16)
+        assert cur <= hi, 'Football hitblood area overflow (sprord)'
     report['end'] = hex(cur)
     return cur, report
 

@@ -1,7 +1,7 @@
 EXTREME MUTANT LEAGUE FOOTBALL CHANGELOG
 By RetchERezzed
 
-v1.0 (2026-12-07)
+v1.0 (2026-12-13)
 Gore
 - Added debris on death frames: explosion gibs (flesh chunks, bones) that land and stay beside the body
 - Debris drawn at the game's own sprite scale
@@ -10,6 +10,8 @@ Gore
 - Up to 7 added pieces per frame; measured at most 41 sprites and 16 on one line (limits 80 and 20)
 Extreme
 - Every big tackle throws a small spray that flies and lands: blood, dark fluid from robots, bone chips from skeletons (2 droplets per hit frame)
+- Bones and skulls on the field get kicked around: a player or ref who runs through one knocks it two steps along the turf; the two most recent kicks tumble through the air before they land
+- In crowded tackles the gore gives way to the players: added blood and bone pieces draw behind bodies, and when a line holds more sprites than the console can show, a gore piece drops out instead of part of a player
 - Lasting blood, oil and bone stains on the field where players died, up to 128 per half; skeletons leave bones and skulls; cleared at halftime and at every new game, demo and return to the setup screen; hidden under coach and referee speech screens; hidden in the replay until the death happens
 - Death Index damage table $BB1EA: Annihilation 30 -> 60, Slaughter 13 -> 16, Bone Breaking 10 -> 12; Rough and Bloody unchanged
 - RESERVES on: 250 extra reserves per team per half; a dead player's record comes back at full health when nobody of that position is left, so the forfeit screen never comes up; each reserve comes in under a new name (in-play messages, substitution page, coach screens)
