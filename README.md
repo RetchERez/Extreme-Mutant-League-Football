@@ -20,7 +20,7 @@ A gore and personality update for Mutant League Football (Sega Genesis / Mega Dr
 **Extreme rules**
 - Death Index ANNIHILATION hits harder: about a third more deaths than the original
 - With RESERVES on, each team gets 250 extra reserves every half, so a game never ends in a forfeit; each reserve comes in under a new name
-- New defense trick play APOCALYPSE, in Special right after Bribe Ref: the word APOCALYPSE comes up at the snap, and for about 5 seconds after the snap every player on both teams goes after the nearest opponent and tackles them (only the ball carrier and the players you control are left alone); deaths don't stop the play, and when the brawl ends everyone chases the ball and the down ends the normal way
+- New defense Nasty Audible APOCALYPSE, the same on every team: at the line press A, then C for Nasty, then C again; the word APOCALYPSE comes up, and for about 5 seconds after the snap every player on both teams goes after the nearest opponent and tackles them (only the ball carrier and the players you control are left alone); deaths don't stop the play, and when the brawl ends everyone chases the ball and the down ends the normal way; like every Nasty Audible it is used up when called and comes back when the game refills the audibles; it takes the place of Kill Ref on defense, and Kill Ref is still Nasty Audible C on offense
 
 **Death replays**
 - When a player or the ref dies, the instant replay runs by itself after the whistle
@@ -49,11 +49,11 @@ Teams, fields, hazards and controls are unchanged, and so is the AI outside an A
 |---|---|
 | ![](SCREENSHOTS/XMLF_v1.0_death.gif) | ![](SCREENSHOTS/XMLF_v1.0_bloody_death.gif) |
 
-**APOCALYPSE** (pick it in the defense Special menu, after Bribe Ref)
+**APOCALYPSE** (defense Nasty Audible: A, C, C at the line)
 
 | | |
 |---|---|
-| ![](SCREENSHOTS/15_apocalypse_menu.png) | ![](SCREENSHOTS/XMLF_v1.0_apocalypse.gif) |
+| ![](SCREENSHOTS/15_apocalypse_audible.png) | ![](SCREENSHOTS/XMLF_v1.0_apocalypse.gif) |
 
 **Kicked bones** (a skull and bone knocked along as players run through)
 
@@ -68,7 +68,7 @@ Teams, fields, hazards and controls are unchanged, and so is the AI outside an A
 Download `XMLF_v1.0.bps` from the release and apply it to a clean ROM with any BPS patcher (Floating IPS, beat or Rom Patcher JS).
 
 - Clean ROM: Mutant League Football (USA, Europe), 1,048,576 bytes, CRC32 `DCE29C9D`
-- Result: 4,194,304 bytes, CRC32 `58E2BCED`
+- Result: 4,194,304 bytes, CRC32 `B25296B8`
 
 Set the Death Index to ANNIHILATION and RESERVES to ON for the full carnage.
 
@@ -76,6 +76,6 @@ Set the Death Index to ANNIHILATION and RESERVES to ON for the full carnage.
 
 - Tested in the BlastEm, PicoDrive and Genesis Plus GX emulators; not yet tested on real hardware or flash carts
 - Reserve names repeat after 60 reserves on one team
-- Playoffs, passwords, 2-player games and the APOCALYPSE play were tested in emulators with scripted input, not by hand
+- Playoffs, passwords, 2-player games and the APOCALYPSE audible were tested in emulators with scripted input, not by hand
 
 No ROMs are included. `SOURCE/build.py` rebuilds the result byte for byte from the clean ROM.
