@@ -26,8 +26,8 @@ timed top-line message ($FFFD3B countdown, $FFFD4A text; the field draw prints i
 RECOVERS; FLAG $FFF3C3 stops repeats and is cleared on
 every other play), points every computer-run player of both teams except the
 ball carrier at the nearest standing opponent (+$2E) with behaviour 61, then does the two original instructions.
-The brawl lasts BRAWL updates from the snap ($FFE666 = 0 at the snap, one per update); then, for 4 updates, every
-player still on behaviour 61 is put on the game's own behaviour 15 (chase the ball carrier; the carrier's own team
+The brawl lasts BRAWL updates from the snap ($FFE666 = 0 at the snap, one per update); after that, every
+player still on behaviour 61 (whenever his dispatch next runs) is put on the game's own behaviour 15 (chase the ball carrier; the carrier's own team
 turns that into 9), so the down always ends: without it a carrier standing far from everyone was never chased and the
 play never ended (qa/apoc/stress s3: 43000 frames in mode 6). Nothing else changes: deaths, whistles, scoring and the next play are the game's own. The CPU's own defense calls do
 not read the category tables, so only a player picks Apocalypse (any number of times a game).
@@ -83,7 +83,9 @@ def build(org):
     a.cmp('b', 0xFFFD24, 'd1'); a.br('beq', 'out')
     a.cmp('b', 0xFFFD25, 'd1'); a.br('beq', 'out')
     a.move('w', 0xFFE666, 'd0'); a.cmpi('w', BRAWL, 'd0'); a.br('bcs', 'brawl')
-    a.cmpi('w', BRAWL + 3, 'd0'); a.br('bhi', 'out')                         # brawl over: hand the brawlers back
+    # brawl over: hand the brawlers back, whenever their dispatch next runs (2026-12-14: a 4-update window missed
+    # players lying on the ground then; they stayed on 61 and fought on, so the carrier was never reached:
+    # qa/final_e/apoc seed 3, 6013 frames in one down)
     a.cmpi('b', CHASE, '$1F(a2)'); a.br('bne', 'out')
     a.move('b', '#%d' % CARRIER, '$1F(a2)'); a.br('bra', 'out')               # 15: chase the carrier (own team: 9)
     a.label('brawl')

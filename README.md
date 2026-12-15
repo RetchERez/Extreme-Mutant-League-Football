@@ -68,7 +68,7 @@ Teams, fields, hazards and controls are unchanged, and so is the AI outside an A
 Download `XMLF_v1.0.bps` from the release and apply it to a clean ROM with any BPS patcher (Floating IPS, beat or Rom Patcher JS).
 
 - Clean ROM: Mutant League Football (USA, Europe), 1,048,576 bytes, CRC32 `DCE29C9D`
-- Result: 4,194,304 bytes, CRC32 `BD7EB045`
+- Result: 4,194,304 bytes, CRC32 `58E2BCED`
 
 Set the Death Index to ANNIHILATION and RESERVES to ON for the full carnage.
 
